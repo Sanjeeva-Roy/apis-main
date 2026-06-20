@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon Battle Arena</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 20px;
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    background:#f4f7ff;
+    background-image:
+    radial-gradient(circle at top left,#8ec5fc 0%,transparent 30%),
+    radial-gradient(circle at bottom right,#e0c3fc 0%,transparent 35%);
+}
+
+h1{
+    color:#1e3a8a;
+    font-size:3rem;
+    margin-bottom:25px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+}
+
+label{
+    font-size:18px;
+    font-weight:600;
+    color:#374151;
+}
+
+input{
+    width:260px;
+    padding:14px;
+    margin-top:12px;
+    border:2px solid #60a5fa;
+    border-radius:30px;
+    text-align:center;
+    font-size:16px;
+    background:white;
+    transition:0.3s;
+}
+
+input:focus{
+    outline:none;
+    border-color:#7c3aed;
+    transform:scale(1.03);
+}
+
+button{
+    margin-top:18px;
+    padding:14px 35px;
+    border:none;
+    border-radius:30px;
+    background:#7c3aed;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#5b21b6;
+    transform:translateY(-3px);
+}
+
+.box{
+    width:950px;
+    max-width:95%;
+    margin-top:40px;
+    display:flex;
+    justify-content:space-between;
+    gap:25px;
+    flex-wrap:wrap;
+}
+
+.player,
+.computer{
+    flex:1;
+    min-width:320px;
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    border-top:6px solid #7c3aed;
+}
+
+.player{
+    border-top-color:#2563eb;
+}
+
+.computer{
+    border-top-color:#dc2626;
+}
+
+.box h3{
+    font-size:22px;
+    color:#111827;
+    margin-bottom:15px;
+}
+
+.box h4{
+    font-size:28px;
+    color:#4f46e5;
+    text-transform:capitalize;
+    margin-bottom:10px;
+}
+
+.box h5{
+    font-size:16px;
+    color:#6b7280;
+}
+
+img{
+    width:170px;
+    height:170px;
+    object-fit:contain;
+    margin:20px auto;
+    display:block;
+    background:#f8fafc;
+    border:3px dashed #93c5fd;
+    border-radius:15px;
+    padding:10px;
+    transition:0.4s;
+}
+
+img:hover{
+    transform:scale(1.1);
+}
+
+#winner{
+    width:100%;
+    margin-top:20px;
+    padding:18px;
+    border-radius:15px;
+    text-align:center;
+    font-size:1.8rem;
+    font-weight:bold;
+    background:#111827;
+    color:#facc15;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+@media(max-width:768px){
+
+    h1{
+        font-size:2rem;
+        text-align:center;
+    }
+
+    .box{
+        flex-direction:column;
+    }
+
+    .player,
+    .computer{
+        min-width:100%;
+    }
+
+    img{
+        width:130px;
+        height:130px;
+    }
+
+    #winner{
+        font-size:1.4rem;
+    }
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>Pokémon Battle Arena</h1>
+
+<label for="pokinumber">Choose Your Pokémon ID</label>
+
+<input
+type="number"
+id="pokinumber"
+placeholder="1 - 1025">
+
+<button onclick="pokibattle()">
+Battle
+</button>
+
+<div class="box">
+
+<div class="player">
+<h3>Player Pokémon</h3>
+<h4 id="pokemon_name_player"></h4>
+<img src="" id="image1">
+<h5 id="base_exp1"></h5>
+</div>
+
+<div class="computer">
+<h3>Computer Pokémon</h3>
+<h4 id="comp_pokemon_name"></h4>
+<img src="" id="image2">
+<h5 id="base_exp2"></h5>
+</div>
+
+<h2 id="winner"></h2>
+
+</div>
+
+<script>
+
+async function pokibattle(){
+
+const poknumber =
+document.getElementById("pokinumber");
+
+const number = poknumber.value;
+
+const comp_number =
+Math.floor(Math.random()*1025)+1;
+
+try{
+
+const response_player =
+await fetch(`https://pokeapi.co/api/v2/pokemon/${number}/`);
+
+if(!response_player.ok){
+throw new Error("Unable to fetch details");
+}
+
+const data =
+await response_player.json();
+
+const response_computer =
+await fetch(`https://pokeapi.co/api/v2/pokemon/${comp_number}/`);
+
+const comp_data =
+await response_computer.json();
+
+const player_pokemon_exp =
+data.base_experience;
+
+const computer_pokemon_exp =
+comp_data.base_experience;
+
+document.getElementById("pokemon_name_player")
+.textContent = data.name;
+
+document.getElementById("comp_pokemon_name")
+.textContent = comp_data.name;
+
+document.getElementById("image1")
+.src = data.sprites.front_default;
+
+document.getElementById("image2")
+.src = comp_data.sprites.front_default;
+
+document.getElementById("base_exp1")
+.textContent =
+"Base Experience : " +
+data.base_experience;
+
+document.getElementById("base_exp2")
+.textContent =
+"Base Experience : " +
+comp_data.base_experience;
+
+const winner =
+document.getElementById("winner");
+
+if(player_pokemon_exp >
+computer_pokemon_exp){
+
+winner.textContent =
+"🏆 Winner : PLAYER";
+
+}
+else if(computer_pokemon_exp >
+player_pokemon_exp){
+
+winner.textContent =
+"🏆 Winner : COMPUTER";
+
+}
+else{
+
+winner.textContent =
+"🤝 It's a Tie!";
+
+}
+
+}
+catch(error){
+
+console.error(error);
+
+alert("Unable to fetch Pokémon details.");
+
+}
+}
+
+</script>
+
+</body>
+</html>
